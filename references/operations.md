@@ -58,7 +58,13 @@ An OpenAI-compatible client that only takes a base URL and a key (`OPENAI_BASE_U
 - New models arrive not exposed: `magpie provider models codex +<id>`.
 - "Why is model X of my subscription missing": the vendor's list is filtered by the client
   version magpie sends, so an old image hides new models. Compare `magpie --version` with the
-  release notes before suspecting the account.
+  release notes before suspecting the account. On an older blue/green deployment where both
+  colors still share `XDG_CACHE_HOME=/config/cache`, a newly launched model can also appear in
+  `magpie models` (fresh CLI process) and on standby while missing from the primary's web UI:
+  standby's `KeepFresh()` updated `models.json` first, so primary saw a fresh `ModTime` and
+  skipped reloading its in-memory catalog. Isolate `XDG_CACHE_HOME` per color
+  (`/config/cache-blue` and `/config/cache-green` in `compose.yaml`, pre-seeding from
+  `config/cache` if migrating) and roll out with `./update.sh --force --no-pull`.
 - Subscription sign-ins redirect the browser to `localhost` (Codex: `:1455/auth/callback`),
   which fails on a remote server. Paste the whole callback URL into the sign-in's Callback URL
   field. A Claude subscription needs `magpie claude-code install` in the container.

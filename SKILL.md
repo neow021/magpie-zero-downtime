@@ -108,6 +108,11 @@ key. `DOCKER` below is `docker`, or `sudo -n docker` when the user is not in the
 - Never set `MAGPIE_TRUST_PROXY=1`: requests through any proxy would then count as local, and
   local requests need no gateway key.
 - Publish ports only on `127.0.0.1`. The ingress is the only way in from outside the host.
+- Keep `XDG_CACHE_HOME` isolated per color (`/config/cache-blue` and `/config/cache-green`,
+  already set in `templates/compose.yaml`) while sharing `./config:/config`. When both colors
+  share one cache directory, standby refreshing `models.json` first makes primary see a fresh
+  file `ModTime` and skip both `Sync()` and `Reset()`, leaving newly launched models missing
+  from the primary's in-memory catalog even though disk and standby have them.
 - Change the image or restart through `./update.sh`, not `docker compose up -d`: compose may
   recreate both colors at once.
 - An agent whose own model runs through this magpie must start `update.sh` in the
